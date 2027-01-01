@@ -5,6 +5,7 @@ date: 2026-12-29
 topic: "ASO"
 image: /assets/uploads/app-store-optimization.png
 image_alt: "A phone showing an app listing with an install button and screenshots"
+keywords: "app store optimization, ASO guide, Google Play ASO, App Store keywords, app screenshots, app listing optimization"
 ---
 
 **App store optimization, or ASO, is the work of making an app easier to find in the app stores and easier to choose once someone opens its page.** It covers the app name, descriptions, keywords, icon, screenshots and ratings.

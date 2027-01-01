@@ -5,6 +5,7 @@ date: 2026-12-31
 topic: "AI search"
 image: /assets/uploads/seo-aeo-geo.png
 image_alt: "Three overlapping circles labelled SEO, AEO and GEO"
+keywords: "SEO vs AEO vs GEO, what is AEO, what is GEO, answer engine optimization, generative engine optimization, AI search optimization"
 ---
 
 **SEO helps your page show up in search results. AEO helps your page give the direct answer. GEO helps AI tools understand and mention your brand.** They are not three separate jobs. Most of the work overlaps, and it starts with a page that people can find and read.

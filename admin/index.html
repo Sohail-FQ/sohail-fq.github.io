@@ -53,6 +53,7 @@ CMS.init({ config: {
     fields: [
       { name: 'title', label: 'Title', widget: 'string' },
       { name: 'description', label: 'Meta description', widget: 'text' },
+      { name: 'keywords', label: 'Meta keywords (separate with commas)', widget: 'string', required: false },
       { name: 'date', label: 'Date', widget: 'datetime', format: 'YYYY-MM-DD', time_format: false },
       { name: 'topic', label: 'Topic', widget: 'select', options: ['SEO', 'Google Business Profile', 'ASO', 'AI search'] },
       { name: 'image', label: 'Main image (1200 x 630 works well)', widget: 'image', required: false },

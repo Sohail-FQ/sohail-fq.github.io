@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ page.title | escape }} | Sohail Qureshi</title>
 <meta name="description" content="{{ page.description | escape }}">
+<meta name="keywords" content="{% if page.keywords %}{{ page.keywords | escape }}{% else %}{{ page.title | escape }}{% if page.topic %}, {{ page.topic | escape }}{% endif %}, SEO, digital marketing{% endif %}">
 <meta name="author" content="Sohail Qureshi">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="author" href="{{ '/author/' | absolute_url }}">
