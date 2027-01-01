@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Blog login</title>
+<script>window.CMS_MANUAL_INIT = true;</script>
+</head>
+<body>
+<script src="https://unpkg.com/@sveltia/cms@5.7.5/dist/sveltia-cms.js"></script>
+<script>
+// The repository is worked out from the website address, so nothing needs editing here.
+const host = location.hostname, owner = host.split('.')[0], first = location.pathname.split('/')[1];
+const repo = first === 'admin' ? host : first;
+const base = first === 'admin' ? '' : '/' + first;
+// Insert menu: a button, or a box with a heading, text and a button.
+const safe = v => String(v || '').replace(/"/g, "'").replace(/[\n{}%]/g, ' ').trim();
+CMS.registerEditorComponent({
+  id: 'button', label: 'Button', icon: 'smart_button',
+  fields: [
+    { name: 'text', label: 'Button text', widget: 'string', default: 'Visit the website' },
+    { name: 'url', label: 'Link (https://..., mailto:... or tel:...)', widget: 'string' }
+  ],
+  pattern: /^{% include button\.html text="(?<text>[^"]*)" url="(?<url>[^"]*)" %}$/m,
+  fromBlock: m => ({ text: m.groups.text, url: m.groups.url }),
+  toBlock: d => `{% include button.html text="${safe(d.text)}" url="${safe(d.url)}" %}`,
+  toPreview: d => `<p><strong>[ ${safe(d.text).replace(/</g, '&lt;')} ]</strong></p>`
+});
+CMS.registerEditorComponent({
+  id: 'cta', label: 'Call to action box', icon: 'campaign',
+  fields: [
+    { name: 'title', label: 'Heading', widget: 'string' },
+    { name: 'text', label: 'Text', widget: 'string' },
+    { name: 'button', label: 'Button text', widget: 'string', default: 'Contact me' },
+    { name: 'url', label: 'Link (https://..., mailto:... or tel:...)', widget: 'string' }
+  ],
+  pattern: /^{% include cta\.html title="(?<title>[^"]*)" text="(?<text>[^"]*)" button="(?<button>[^"]*)" url="(?<url>[^"]*)" %}$/m,
+  fromBlock: m => ({ ...m.groups }),
+  toBlock: d => `{% include cta.html title="${safe(d.title)}" text="${safe(d.text)}" button="${safe(d.button)}" url="${safe(d.url)}" %}`,
+  toPreview: d => `<p><strong>${safe(d.title).replace(/</g, '&lt;')}</strong><br>${safe(d.text).replace(/</g, '&lt;')}</p>`
+});
+CMS.init({ config: {
+  load_config_file: false,
+  backend: { name: 'github', repo: owner + '/' + repo, branch: 'main', auth_methods: ['token'] },
+  site_url: location.origin + base,
+  media_folder: 'assets/uploads',
+  public_folder: '/assets/uploads',
+  collections: [{
+    name: 'posts', label: 'Blog posts', label_singular: 'Blog post',
+    folder: '_posts', create: true,
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}',
+    fields: [
+      { name: 'title', label: 'Title', widget: 'string' },
+      { name: 'description', label: 'Meta description', widget: 'text' },
+      { name: 'date', label: 'Date', widget: 'datetime', format: 'YYYY-MM-DD', time_format: false },
+      { name: 'topic', label: 'Topic', widget: 'select', options: ['SEO', 'Google Business Profile', 'ASO', 'AI search'] },
+      { name: 'image', label: 'Main image (1200 x 630 works well)', widget: 'image', required: false },
+      { name: 'image_alt', label: 'Main image alt text', widget: 'string', required: false },
+      { name: 'body', label: 'Blog content', widget: 'markdown' }
+    ]
+  }]
+} });
+</script>
+</body>
+</html>

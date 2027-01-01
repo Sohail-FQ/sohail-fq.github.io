@@ -1,0 +1,19 @@
+---
+title: SEO author profile
+description: Sohail Qureshi is an SEO Specialist and Project Manager. Read about his experience, SEO skills, education and articles.
+permalink: /author/
+---
+{% include top.html %}
+<div class="who">{% include pic.html %}<div><h1>Sohail Qureshi</h1><p class="lead">SEO Specialist and Project Manager. I write the articles on this blog.</p></div></div>
+</div></header>
+<main class="band"><div class="in prof">
+<section><h2>About Sohail Qureshi</h2><div><p>I am an SEO specialist from Kalyan, Maharashtra. I have two years of agency experience, after a six-month SEO internship.</p><p>I started as a fresher, became a team member and then a team leader, and went on to manage the daily work on 5 client projects. I also take freelance projects.</p></div></section>
+<section><h2>Topics I write about</h2><ul class="chip"><li>Technical SEO</li><li>On-page SEO</li><li>Google Business Profile</li><li>App Store Optimization</li><li>Answer Engine Optimization</li><li>Generative Engine Optimization</li></ul></section>
+<section><h2>SEO experience</h2><ul class="ex"><li><h3>HiDigital</h3><p>Fresher, team member, team leader and project manager. 2 years, current.</p></li><li><h3>Digi Spider</h3><p>SEO intern. 6 months.</p></li><li><h3>Client work</h3><p>SEO, GMB and ASO projects for clinics, healthcare, jewellery, perfume and app brands. <a href="{{ '/' | relative_url }}#work">See the client projects</a></p></li></ul></section>
+<section><h2>Education</h2><ul class="ex"><li><h3>Bachelor of Computer Applications (BCA)</h3><p>Bharati Vidyapeeth University, Pune. Currently studying.</p></li></ul></section>
+<section><h2>Articles by Sohail</h2><ul class="ex">{% for post in site.posts %}<li><h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3><p>{{ post.date | date: "%-d %B %Y" }}</p></li>{% endfor %}</ul></section>
+</div></main>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":"Sohail Qureshi","url":"{{ '/author/' | absolute_url }}","jobTitle":"SEO Specialist and Project Manager","worksFor":{"@type":"Organization","name":"HiDigital"},"knowsAbout":["SEO","Google Business Profile","App Store Optimization","Answer Engine Optimization","Generative Engine Optimization"]{% if site.author_linkedin and site.author_linkedin != "" %},"sameAs":["{{ site.author_linkedin }}"]{% endif %}} }
+</script>
+{% include bottom.html %}

@@ -1,0 +1,18 @@
+title: Sohail Qureshi
+description: SEO specialist from Kalyan writing about SEO, local search, ASO and AI search.
+timezone: Asia/Kolkata
+future: true
+permalink: /blog/:title/
+plugins:
+  - jekyll-sitemap
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+
+# Author profile. To add a photo, upload it to assets/uploads and write its path here,
+# for example /assets/uploads/sohail.jpg. Paste your LinkedIn link in the next line.
+author_photo: ""
+author_linkedin: ""

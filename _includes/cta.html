@@ -1,0 +1,1 @@
+<div class="cta"><p class="ct">{{ include.title }}</p><p>{{ include.text }}</p><a class="bt" href="{% assign u0 = include.url | slice: 0 %}{% if u0 == '/' %}{{ include.url | relative_url }}{% else %}{{ include.url }}{% endif %}">{{ include.button }}</a></div>
