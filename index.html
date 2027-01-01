@@ -17,7 +17,7 @@
 <link rel="author" href="{{ '/author/' | absolute_url }}">
 <link rel="publisher" href="{{ '/' | absolute_url }}">
 <link rel="canonical" href="{{ '/' | absolute_url }}">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..800&display=swap">
+{% include font.html %}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Sohail Qureshi","jobTitle":"SEO Specialist and Project Manager","email":"mailto:qureshisoheb176@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Kalyan","addressRegion":"Maharashtra","addressCountry":"IN"},"worksFor":{"@type":"Organization","name":"HiDigital"},"knowsAbout":["Search Engine Optimization","App Store Optimization","Google Business Profile","Answer Engine Optimization","Generative Engine Optimization"],"knowsLanguage":["en","hi"]}
 </script>
@@ -42,6 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 #prog{position:fixed;inset:0 0 auto;height:4px;background:var(--coral);transform-origin:0 0;transform:scaleX(0);z-index:9}
+@supports (animation-timeline:scroll()){@media (prefers-reduced-motion:no-preference){#prog{animation:prog linear both;animation-timeline:scroll(root)}}}@keyframes prog{to{transform:scaleX(1)}}
 .nav{position:sticky;top:12px;z-index:8;height:0}
 .nav .pill{width:max-content;max-width:calc(100vw - 24px);margin:0 auto;display:flex;align-items:center;gap:4px;background:#fffcf9f2;border-radius:999px;padding:6px;box-shadow:0 8px 30px #1a0d2433}
 .nav a{flex:none;padding:10px 15px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15.5px;transition:background .25s}
@@ -49,7 +50,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media(max-width:520px){.nav a{padding:10px;font-size:14px}.nav .hm{display:none}}
 </style>
 <div id="prog" aria-hidden="true"></div>
-<div class="nav"><nav class="pill" aria-label="Sections"><a class="me" href="#top" aria-label="Sohail Qureshi, top of page">SQ</a><a href="#work">Work</a><a href="#experience">Experience</a><a class="hm" href="#skills">Skills</a><a href="{{ '/blog/' | relative_url }}">Blog</a><a href="#contact">Hire me</a></nav></div>
+<div class="nav"><nav class="pill" aria-label="Sections"><a class="me" href="#top" aria-label="SQ, Sohail Qureshi, top of page">SQ</a><a href="#work">Work</a><a href="#experience">Experience</a><a class="hm" href="#skills">Skills</a><a href="{{ '/blog/' | relative_url }}">Blog</a><a href="#contact">Hire me</a></nav></div>
 
 <style>
 .hero{background:var(--dark);color:#fff;position:relative;overflow:hidden;padding-top:clamp(112px,11vw,150px)}
@@ -108,6 +109,7 @@ h1 i{display:inline-block;font-style:normal;animation:up .9s var(--ease) both;an
 </div>
 <div class="tabs" id="tabs"><button type="button" aria-pressed="true">Google</button><button type="button" aria-pressed="false">Maps</button><button type="button" aria-pressed="false">Apps</button><button type="button" aria-pressed="false">AI</button></div>
 </div></div></header>
+<main>
 
 <style>
 .mq{background:var(--coral);overflow:hidden;display:flex;padding:20px 0}.mq div{display:flex;flex:none;animation:mq 38s linear infinite}.mq:hover div{animation-play-state:paused}
@@ -265,6 +267,7 @@ footer h2{font-size:clamp(42px,8vw,104px);line-height:.95;max-width:12ch;letter-
 .mail{display:flex;flex-wrap:wrap;gap:12px;margin:34px 0 48px}.mail .btn{font-size:clamp(16px,2vw,22px);min-height:64px;overflow-wrap:anywhere}
 .ft{display:flex;flex-wrap:wrap;gap:12px 48px;border-top:1px solid #ffffff33;padding-top:24px;font-weight:600;font-size:18px}
 </style>
+</main>
 <footer class="band" id="contact"><div class="blob b1"></div><div class="blob b2"></div><div class="in">
 <h2>Hire me for your SEO team</h2>
 <p>Email or call me about an SEO role or a project.</p>
@@ -301,12 +304,13 @@ all("[data-r],.pc").forEach(e=>io.observe(e));}
 // Number cards: hover flips them with a mouse; tap, Enter or Space flips them otherwise
 const hov=matchMedia("(hover:hover)").matches;
 all("#fc button").forEach(b=>b.onclick=e=>{if(hov&&e.detail)return;const o=b.parentNode.classList.toggle("open");b.setAttribute("aria-expanded",o)});
-// Scroll: progress bar, current section in the menu
-const links=all('.nav a[href^="#"]').slice(1),secs=links.map(a=>document.querySelector(a.getAttribute("href")));let wait=false;
-const onS=()=>{wait=false;const H=innerHeight,max=document.documentElement.scrollHeight-H;$("prog").style.transform="scaleX("+(max>0?scrollY/max:0)+")";
-
-let a=-1;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<H*.4&&(a<0||s.offsetTop>secs[a].offsetTop))a=i});links.forEach((l,i)=>l.classList.toggle("on",i===a))};
-addEventListener("scroll",()=>{if(!wait){wait=true;requestAnimationFrame(onS)}},{passive:true});addEventListener("resize",onS);onS();
+// Current section in the menu: the browser reports it, so nothing is measured
+const links=all('.nav a[href^="#"]').slice(1),secs=links.map(a=>document.querySelector(a.getAttribute("href"))),past=new Set();
+const line=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?past.add(e.target):past.delete(e.target);
+let a=-1;secs.forEach((s,i)=>{if(past.has(s)&&(a<0||secs[a].compareDocumentPosition(s)&4))a=i});links.forEach((l,i)=>l.classList.toggle("on",i===a))},{rootMargin:"100000px 0px -60% 0px"});
+secs.forEach(s=>line.observe(s));
+// Progress bar is pure CSS; this is only for browsers without scroll timelines
+if(still||!CSS.supports("animation-timeline:scroll()")){let w=false;addEventListener("scroll",()=>{if(!w){w=true;requestAnimationFrame(()=>{w=false;const m=document.documentElement.scrollHeight-innerHeight;$("prog").style.transform="scaleX("+(m>0?scrollY/m:0)+")"})}},{passive:true})}
 $("copy").onclick=async()=>{const b=$("copy");try{await navigator.clipboard.writeText("qureshisoheb176@gmail.com");b.textContent="Email copied"}catch{b.textContent="Select the email to copy"}setTimeout(()=>b.textContent="Copy email",2200)};
 }
 </script>

@@ -11,7 +11,7 @@ keywords: "SEO blog, SEO tips, digital marketing blog, local SEO tips, Google My
 <main class="band"><div class="in">
 <div class="tools"><label for="find">Search blogs</label><input id="find" type="search" placeholder="Search blogs" autocomplete="off"><div id="tps" role="group" aria-label="Choose a topic"></div></div>
 <div class="bgrid" id="bg">
-{% for post in site.posts %}{% include card.html post=post %}{% endfor %}</div>
+{% for post in site.posts %}{% include card.html post=post first=forloop.first %}{% endfor %}</div>
 <p id="none" hidden>No blog matches this search. Try another word or choose All.</p>
 <nav class="pg" id="pg" aria-label="Blog pages"></nav>
 {% include author.html %}

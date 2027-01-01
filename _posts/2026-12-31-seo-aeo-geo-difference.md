@@ -18,7 +18,7 @@ This guide explains each term in plain words, shows where they overlap, and give
 
 **SEO is the base, AEO shapes the answer, and GEO makes your brand clear to AI tools.** The table below shows the main difference.
 
-| | SEO | AEO | GEO |
+| Question | SEO | AEO | GEO |
 |---|---|---|---|
 | Full name | Search engine optimization | Answer engine optimization | Generative engine optimization |
 | Main goal | Get the page found | Give the direct answer | Be understood and mentioned |

@@ -7,7 +7,7 @@
 <main class="band"><div class="in pw">
 <aside class="toc" id="toc" hidden><details open><summary>In this blog</summary><ol></ol></details></aside>
 <div class="col"><article class="post" id="post">
-{% if page.image %}<img class="main" src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title | escape }}" width="1200" height="630">{% endif %}
+{% if page.image %}<img class="main" fetchpriority="high" src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title | escape }}" width="1200" height="630">{% endif %}
 {{ content }}
 </article>
 {% include author.html %}
@@ -16,14 +16,17 @@
 </main>
 <script>
 {
-const post=document.getElementById("post"),hs=[...post.querySelectorAll("h2")],toc=document.getElementById("toc"),ol=toc.querySelector("ol");
-if(hs.length>2){hs.forEach((h,i)=>{h.id=h.id||"part-"+(i+1);const l=document.createElement("li"),a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;l.append(a);ol.append(l)});toc.hidden=false;if(innerWidth<1000)toc.querySelector("details").open=false}
+const small=matchMedia("(max-width:999px)").matches,post=document.getElementById("post"),hs=[...post.querySelectorAll("h2")],toc=document.getElementById("toc"),ol=toc.querySelector("ol");
+if(hs.length>2){hs.forEach((h,i)=>{h.id=h.id||"part-"+(i+1);const l=document.createElement("li"),a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;l.append(a);ol.append(l)});toc.hidden=false;if(small)toc.querySelector("details").open=false}
 post.querySelectorAll('a[href^="http"]').forEach(a=>{if(a.host!==location.host){a.target="_blank";a.rel="noopener";if(!a.classList.contains("bt"))a.classList.add("out")}});
 post.querySelectorAll("table").forEach(t=>{const d=document.createElement("div");d.className="tw";t.replaceWith(d);d.append(t)});
 post.querySelectorAll("img[title]").forEach(i=>{const p=i.parentElement,f=document.createElement("figure"),c=document.createElement("figcaption");c.textContent=i.title;i.removeAttribute("title");if(p.tagName==="P"&&p.children.length===1){p.replaceWith(f);f.append(i,c)}});
-const as=[...ol.querySelectorAll("a")],bar=document.getElementById("rd");let w=false;
-const on=()=>{w=false;const r=post.getBoundingClientRect();bar.style.transform="scaleX("+Math.min(1,Math.max(0,-r.top/(r.height-innerHeight*.6)))+")";let k=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<160)k=i});as.forEach((a,i)=>a.classList.toggle("on",i===k))};
-addEventListener("scroll",()=>{if(!w){w=true;requestAnimationFrame(on)}},{passive:true});on();
+const as=[...ol.querySelectorAll("a")],bar=document.getElementById("rd");let on=-1;
+// The browser reports positions, so nothing is measured while the page loads or scrolls
+const past=new Set(),line=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?past.add(e.target):past.delete(e.target);
+let k=-1;hs.forEach((h,i)=>{if(past.has(h))k=i});if(k!==on){on=k;as.forEach((a,i)=>a.classList.toggle("on",i===k))}},{rootMargin:"100000px 0px -75% 0px"});
+hs.forEach(h=>line.observe(h));
+let w=false;addEventListener("scroll",()=>{if(!w){w=true;requestAnimationFrame(()=>{w=false;const r=post.getBoundingClientRect();bar.style.transform="scaleX("+Math.min(1,Math.max(0,-r.top/(r.height-innerHeight*.6)))+")"})}},{passive:true});
 }
 </script>
 <script type="application/ld+json">
