@@ -1,3 +1,6 @@
+---
+sitemap: false
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +12,8 @@
 </head>
 <body>
 <script src="https://unpkg.com/@sveltia/cms@5.7.5/dist/sveltia-cms.js"></script>
-<script>
+{% capture css %}{% include blog.css %}{% endcapture %}<script>const blogCss = {{ css | jsonify }};</script>
+<script>{% raw %}
 // The repository is worked out from the website address, so nothing needs editing here.
 const host = location.hostname, owner = host.split('.')[0], first = location.pathname.split('/')[1];
 const repo = first === 'admin' ? host : first;
@@ -40,28 +44,73 @@ CMS.registerEditorComponent({
   toBlock: d => `{% include cta.html title="${safe(d.title)}" text="${safe(d.text)}" button="${safe(d.button)}" url="${safe(d.url)}" %}`,
   toPreview: d => `<p><strong>${safe(d.title).replace(/</g, '&lt;')}</strong><br>${safe(d.text).replace(/</g, '&lt;')}</p>`
 });
+// Draft or live. A blog without this setting counts as live.
+const box = { padding: '12px 22px', border: '2px solid #1a0d24', borderRadius: '999px', font: '700 15px system-ui,sans-serif', cursor: 'pointer', marginRight: '8px' };
+const pick = on => ({ ...box, background: on ? '#1a0d24' : '#fff', color: on ? '#fff' : '#1a0d24' });
+const Status = createClass({
+  render() {
+    const draft = this.props.value === false, set = v => () => this.props.onChange(v);
+    return h('div', {},
+      h('button', { type: 'button', 'aria-pressed': !draft, style: pick(!draft), onClick: set(true) }, 'Live on website'),
+      h('button', { type: 'button', 'aria-pressed': draft, style: pick(draft), onClick: set(false) }, 'Draft'),
+      h('p', { style: { margin: '10px 0 0' } }, draft ? 'Saved as a draft. Visitors cannot see this blog on the website.' : 'Visitors can see this blog after you save.'));
+  }
+});
+CMS.registerFieldType('status', Status, createClass({ render() { return h('p', {}, this.props.value === false ? 'Draft' : 'Live on website'); } }));
+// Full blog as HTML, with a button that shows how it will look on the website.
+const clean = v => {
+  if (!/<(!doctype|html|head|body|script|style|link|meta|title|h1)[\s>]/i.test(v)) return v;
+  const d = new DOMParser().parseFromString(v, 'text/html');
+  d.querySelectorAll('script,style,link,meta,title').forEach(e => e.remove());
+  d.querySelector('h1')?.remove(); // the Title box already gives the page its H1
+  d.querySelectorAll('h1').forEach(e => { const n = d.createElement('h2'); n.innerHTML = e.innerHTML; e.replaceWith(n); });
+  return d.body.innerHTML.trim();
+};
+const view = v => h('iframe', { title: 'Result', sandbox: 'allow-same-origin', style: { width: '100%', height: '560px', border: '1px solid #ccc', borderRadius: '12px', background: '#fffcf9' },
+  srcDoc: '<!DOCTYPE html><meta charset="utf-8"><base href="' + location.origin + '/"><style>' + blogCss + 'body{padding:24px}</style><article class="post">' + clean(v || '') + '</article>' });
+const HtmlBox = createClass({
+  getInitialState() { return { result: false, text: this.props.value || '' }; },
+  render() {
+    const { result, text } = this.state, show = r => () => this.setState({ result: r });
+    return h('div', {},
+      h('div', { style: { marginBottom: '12px' } },
+        h('button', { type: 'button', 'aria-pressed': !result, style: pick(!result), onClick: show(false) }, 'HTML code'),
+        h('button', { type: 'button', 'aria-pressed': result, style: pick(result), onClick: show(true) }, 'See result')),
+      result ? view(text) : h('textarea', { 'aria-label': 'HTML code', value: text, spellCheck: false, placeholder: '<h2>Heading</h2>\n<p>Paste your full blog HTML here.</p>',
+        style: { width: '100%', height: '420px', boxSizing: 'border-box', padding: '14px', font: '15px/1.5 ui-monospace,Menlo,monospace', border: '1px solid #999', borderRadius: '12px', resize: 'vertical', background: '#fff', color: '#1a0d24' },
+        onChange: e => { const t = e.target.value; this.setState({ text: t }); this.props.onChange(clean(t)); } }));
+  }
+});
+CMS.registerFieldType('html', HtmlBox, createClass({ render() { return this.props.value ? view(this.props.value) : null; } }));
 CMS.init({ config: {
   load_config_file: false,
   backend: { name: 'github', repo: owner + '/' + repo, branch: 'main', auth_methods: ['token'] },
   site_url: location.origin + base,
+  output: { omit_empty_optional_fields: true },
   media_folder: 'assets/uploads',
   public_folder: '/assets/uploads',
   collections: [{
     name: 'posts', label: 'Blog posts', label_singular: 'Blog post',
     folder: '_posts', create: true,
     slug: '{{year}}-{{month}}-{{day}}-{{slug}}',
+    summary: "{{title}}{{published | ternary('', ' (DRAFT)')}}",
+    view_filters: [
+      { label: 'Drafts only', field: 'published', pattern: false }
+    ],
     fields: [
+      { name: 'published', label: 'Draft or live', widget: 'status', default: true, required: false },
       { name: 'title', label: 'Title', widget: 'string' },
       { name: 'description', label: 'Meta description', widget: 'text' },
       { name: 'keywords', label: 'Meta keywords (separate with commas)', widget: 'string', required: false },
-      { name: 'date', label: 'Date', widget: 'datetime', format: 'YYYY-MM-DD', time_format: false },
+      { name: 'date', label: 'Publishing date (you can choose an old date)', widget: 'datetime', format: 'YYYY-MM-DD', time_format: false },
       { name: 'topic', label: 'Topic', widget: 'select', options: ['SEO', 'Google Business Profile', 'ASO', 'AI search'] },
       { name: 'image', label: 'Main image (1200 x 630 works well)', widget: 'image', required: false },
       { name: 'image_alt', label: 'Main image alt text', widget: 'string', required: false },
-      { name: 'body', label: 'Blog content', widget: 'markdown' }
+      { name: 'body', label: 'Blog content', widget: 'markdown', required: false },
+      { name: 'html_code', label: 'Blog in HTML (if you fill this, it is shown in place of Blog content)', widget: 'html', required: false }
     ]
   }]
 } });
-</script>
+{% endraw %}</script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-{% assign words = content | strip_html | number_of_words %}{% include top.html %}
+{% assign blog = content %}{% if page.html_code and page.html_code != "" %}{% assign blog = page.html_code %}{% endif %}{% assign words = blog | strip_html | number_of_words %}{% include top.html %}
 <p class="crumb"><a href="{{ '/blog/' | relative_url }}">Blog</a>{% if page.topic %}<span>{{ page.topic | escape }}</span>{% endif %}</p>
 <h1>{{ page.title | escape }}</h1>
 <div class="by">{% include pic.html %}<p><a href="{{ '/author/' | relative_url }}" rel="author">By Sohail Qureshi</a><span>SEO Specialist</span></p><p class="by2"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%-d %B %Y" }}</time><span>{{ words | divided_by: 200 | at_least: 1 }} min read, {{ words }} words</span></p></div>
@@ -8,7 +8,7 @@
 <aside class="toc" id="toc" hidden><details open><summary>In this blog</summary><ol></ol></details></aside>
 <div class="col"><article class="post" id="post">
 {% if page.image %}<img class="main" fetchpriority="high" src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title | escape }}" width="1200" height="630">{% endif %}
-{{ content }}
+{{ blog }}
 </article>
 {% include author.html %}
 </div></div>
