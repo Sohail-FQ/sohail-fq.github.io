@@ -27,6 +27,6 @@ addEventListener("scroll",()=>{if(!w){w=true;requestAnimationFrame(on)}},{passiv
 }
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"description":{{ page.description | jsonify }},{% if page.image %}"image":"{{ page.image | absolute_url }}",{% endif %}"datePublished":"{{ page.date | date: '%Y-%m-%d' }}","wordCount":{{ words }},"mainEntityOfPage":"{{ page.url | absolute_url }}","author":{"@type":"Person","name":"Sohail Qureshi","url":"{{ '/author/' | absolute_url }}","jobTitle":"SEO Specialist"} }
+{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"description":{{ page.description | jsonify }},{% if page.image %}"image":"{{ page.image | absolute_url }}",{% endif %}"datePublished":"{{ page.date | date: '%Y-%m-%d' }}","wordCount":{{ words }},"mainEntityOfPage":"{{ page.url | absolute_url }}","publisher":{"@type":"Person","name":"Sohail Qureshi","url":"{{ '/' | absolute_url }}"},"author":{"@type":"Person","name":"Sohail Qureshi","url":"{{ '/author/' | absolute_url }}","jobTitle":"SEO Specialist"} }
 </script>
 {% include bottom.html %}
