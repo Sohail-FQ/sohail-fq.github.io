@@ -57,6 +57,21 @@ const Status = createClass({
   }
 });
 CMS.registerFieldType('status', Status, createClass({ render() { return h('p', {}, this.props.value === false ? 'Draft' : 'Live on website'); } }));
+// Slug: the last part of the blog link. Typing or pasting anything turns it into a clean link.
+const tidy = v => v.trim().replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop().toLowerCase().normalize('NFKD').replace(/[^a-z0-9\s_-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-|-$/g, '');
+const Slug = createClass({
+  getInitialState() { return { text: this.props.value || '' }; },
+  render() {
+    const old = (location.hash.match(/entries\/\d{4}-\d\d-\d\d-([^/?]+)/) || [])[1], now = tidy(this.state.text) || old;
+    return h('div', {},
+      h('input', { type: 'text', 'aria-label': 'Slug', value: this.state.text, placeholder: old || 'local-seo-tips', spellCheck: false,
+        style: { width: '100%', boxSizing: 'border-box', padding: '10px 12px', font: '16px system-ui,sans-serif', border: '1px solid #999', borderRadius: '8px', background: '#fff', color: '#1a0d24' },
+        onChange: e => { const t = e.target.value; this.setState({ text: t }); this.props.onChange(tidy(t) || undefined); },
+        onBlur: () => this.setState({ text: tidy(this.state.text) }) }),
+      h('p', { style: { margin: '8px 0 0', overflowWrap: 'anywhere' } }, now ? 'Blog link: ' + location.host + base + '/blog/' + now + '/' : 'If you leave this empty, the link is made from the title.'));
+  }
+});
+CMS.registerFieldType('link', Slug, createClass({ render() { return this.props.value ? h('p', {}, '/blog/' + this.props.value + '/') : null; } }));
 // Full blog as HTML, with a button that shows how it will look on the website.
 const clean = v => {
   if (!/<(!doctype|html|head|body|script|style|link|meta|title|h1)[\s>]/i.test(v)) return v;
@@ -100,6 +115,7 @@ CMS.init({ config: {
     fields: [
       { name: 'published', label: 'Draft or live', widget: 'status', default: true, required: false },
       { name: 'title', label: 'Title', widget: 'string' },
+      { name: 'slug', label: 'Slug (blog link)', widget: 'link', required: false },
       { name: 'description', label: 'Meta description', widget: 'text' },
       { name: 'keywords', label: 'Meta keywords (separate with commas)', widget: 'string', required: false },
       { name: 'date', label: 'Publishing date (you can choose an old date)', widget: 'datetime', format: 'YYYY-MM-DD', time_format: false },
